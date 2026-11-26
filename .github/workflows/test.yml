@@ -1,0 +1,31 @@
+name: test
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  use-the-action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: crm
+        uses: ./
+        with:
+          query: attio
+          kind: tool
+          limit: "3"
+      - name: Check outputs
+        env:
+          RESULTS: ${{ steps.crm.outputs.results }}
+        run: |
+          echo "total=${{ steps.crm.outputs.total }} count=${{ steps.crm.outputs.count }}"
+          echo "first=${{ steps.crm.outputs.first-url }}"
+          test "${{ steps.crm.outputs.count }}" -ge 1
+          test "${{ steps.crm.outputs.first-url }}" = "https://www.onegtmlab.dev/tool-directory/crm/attio"
+          echo "$RESULTS" | jq -e 'length >= 1'
+      - id: comparisons
+        uses: ./
+        with:
+          kind: comparison
+          limit: "5"
+      - name: Check comparison count
+        run: test "${{ steps.comparisons.outputs.total }}" -ge 90

@@ -1,0 +1,47 @@
+name: GTM Tool Finder
+description: Search the public OneGTMLab GTM tool directory (tool API reviews, comparisons, glossary) from a workflow step.
+author: OneGTMLab
+branding:
+  icon: search
+  color: green
+inputs:
+  query:
+    description: Words that must all appear in the entry name or description.
+    required: false
+    default: ""
+  kind:
+    description: "One of tool, category, comparison, glossary. Empty means all kinds."
+    required: false
+    default: ""
+  category:
+    description: Category slug, for example crm or enrichment.
+    required: false
+    default: ""
+  limit:
+    description: Number of results, 1 to 100.
+    required: false
+    default: "10"
+outputs:
+  total:
+    description: Total number of matching entries in the directory.
+    value: ${{ steps.search.outputs.total }}
+  count:
+    description: Number of entries returned in this call.
+    value: ${{ steps.search.outputs.count }}
+  results:
+    description: JSON array of the returned entries (id, name, kind, category, url, description).
+    value: ${{ steps.search.outputs.results }}
+  first-url:
+    description: URL of the first returned entry on onegtmlab.dev, empty when nothing matched.
+    value: ${{ steps.search.outputs.first-url }}
+runs:
+  using: composite
+  steps:
+    - id: search
+      shell: bash
+      env:
+        IN_QUERY: ${{ inputs.query }}
+        IN_KIND: ${{ inputs.kind }}
+        IN_CATEGORY: ${{ inputs.category }}
+        IN_LIMIT: ${{ inputs.limit }}
+      run: bash "${{ github.action_path }}/search.sh"
