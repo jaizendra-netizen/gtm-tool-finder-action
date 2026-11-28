@@ -1,0 +1,10 @@
+{
+  "name": "gtm-tool-finder-action",
+  "description": "GitHub Action: search the OneGTMLab GTM tool directory from a workflow step",
+  "sidebar": [
+    {
+      "title": "Overview",
+      "href": "/"
+    }
+  ]
+}
